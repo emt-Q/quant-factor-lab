@@ -18,8 +18,9 @@ earnings yield** per stock and:
    volatility, idiosyncratic volatility, size, value, liquidity);
 2. tests each factor with IC / Rank-IC / ICIR / t-stat and exact p-values
    (implemented from first principles, no scipy dependency);
-3. controls the false-discovery rate across the full candidate universe with
-   **BHY-FDR** (valid under arbitrary dependence among tests);
+3. controls the false-discovery rate with **BHY-FDR** (valid under arbitrary
+   dependence among tests), applied separately to the curated library and to
+   the mined candidates;
 4. mines additional candidate factors and runs them through the same tests;
 5. constructs a **rank-average composite** from the FDR survivors;
 6. evaluates the composite in an **out-of-sample long-short backtest** with
@@ -168,6 +169,3 @@ seeds, and the synthetic alpha/volatility structure.
 - Short out-of-sample window (9 synthetic rebalances / 15 real rebalances) —
   Sharpe values are indicative, not estimates.
 
----
-
-*Copyright © 2025 EMT Physics. All Rights Reserved.*

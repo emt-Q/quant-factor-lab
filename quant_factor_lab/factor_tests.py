@@ -7,8 +7,9 @@ alpha idea before it ever reaches a portfolio:
   - IC (Pearson) and Rank-IC (Spearman) per rebalance date
   - ICIR and Student t-statistic (H0: IC = 0)
   - quantile-portfolio spread (Q5 - Q1) with t-statistic
-  - BHY (Benjamini-Hochberg-Yekutieli) FDR control across the whole
-    candidate universe - the standard answer to the "factor zoo" problem.
+  - BHY (Benjamini-Hochberg-Yekutieli) FDR control within a candidate
+    family (the pipeline corrects curated and mined factors separately),
+    the standard answer to the "factor zoo" problem.
 """
 from __future__ import annotations
 
