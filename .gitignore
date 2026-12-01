@@ -1,0 +1,5 @@
+output/*.png
+output/*.svg
+output/*portfolio_returns.csv
+data/
+__pycache__/

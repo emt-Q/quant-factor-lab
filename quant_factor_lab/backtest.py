@@ -52,7 +52,10 @@ def run_backtest(score: pd.DataFrame,
 
         cost = turn * (cost_bps / 1e4)
         i = prices.index.get_loc(d)
-        window = daily.iloc[i:i + REBAL_PERIOD]
+        # The score on date d uses the close of d, so the position can only
+        # earn returns from d+1 onward (the same window forward_returns uses:
+        # close of d -> close of d+REBAL_PERIOD).
+        window = daily.iloc[i + 1:i + 1 + REBAL_PERIOD]
         for j, (dt, row) in enumerate(window.iterrows()):
             r = float((w * row).sum())
             if j == 0:
@@ -62,8 +65,10 @@ def run_backtest(score: pd.DataFrame,
     # keep only the live window (first rebalance .. end of last holding period)
     if grid and port_ret.abs().sum() > 0:
         start, end = grid[0], grid[-1]
+        start_pos = prices.index.get_loc(start) + 1
         end_pos = prices.index.get_loc(end) + REBAL_PERIOD
-        port_ret = port_ret.loc[start:prices.index[min(end_pos, len(prices) - 1)]]
+        port_ret = port_ret.loc[prices.index[min(start_pos, len(prices) - 1)]:
+                                prices.index[min(end_pos, len(prices) - 1)]]
     return port_ret, turnover
 
 

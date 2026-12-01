@@ -59,6 +59,19 @@ def _snapshot(func, positions: dict) -> pd.DataFrame:
     return pd.DataFrame(out).T  # dates x stocks
 
 
+# Factors that need point-in-time fundamentals (share count, earnings). A
+# panel built from today's fundamentals (the Yahoo adapter) sets
+# point_in_time_fundamentals=False and these are dropped to avoid look-ahead.
+FUNDAMENTAL_CURATED = ("log_market_cap", "earnings_yield", "turnover_20d")
+FUNDAMENTAL_MINED = ("log_mktcap", "ep")
+
+
+def _drop_non_pit(panel: dict, factors: dict, names: tuple) -> dict:
+    if panel.get("point_in_time_fundamentals", True):
+        return factors
+    return {k: v for k, v in factors.items() if k not in names}
+
+
 # --------------------------------------------------------------------------
 # Curated factor library
 # --------------------------------------------------------------------------
@@ -99,7 +112,7 @@ def build_curated_factors(panel: dict, positions: dict) -> dict[str, pd.DataFram
         "amihud_illiquidity": _snapshot(lambda i: _zscore_cs(_amihud(i)), positions),
         "turnover_20d":       _snapshot(lambda i: _zscore_cs(_turnover(i)), positions),
     }
-    return factors
+    return _drop_non_pit(panel, factors, FUNDAMENTAL_CURATED)
 
 
 # --------------------------------------------------------------------------
@@ -116,7 +129,8 @@ def build_mining_candidates(panel: dict, positions: dict) -> dict[str, pd.DataFr
     cap, ep, vol_panel = panel["market_cap"], panel["ep"], panel["volume"]
 
     def _mom(i, lookback, skip):
-        return prices.iloc[i - lookback - skip] / prices.iloc[i - skip] - 1.0
+        # same orientation as the curated library: p[i-skip] / p[i-lookback-skip] - 1
+        return prices.iloc[i - skip] / prices.iloc[i - lookback - skip] - 1.0
 
     def _vol(i, w):
         return rets.iloc[i - w:i].std()
@@ -142,7 +156,7 @@ def build_mining_candidates(panel: dict, positions: dict) -> dict[str, pd.DataFr
     if "noise_a" in panel and "noise_b" in panel:
         cand["noise_a"] = _snapshot(lambda i: _zscore_cs(panel["noise_a"].iloc[i]), positions)
         cand["noise_b"] = _snapshot(lambda i: _zscore_cs(panel["noise_b"].iloc[i]), positions)
-    return cand
+    return _drop_non_pit(panel, cand, FUNDAMENTAL_MINED)
 
 
 # --------------------------------------------------------------------------
