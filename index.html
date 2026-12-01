@@ -3,84 +3,67 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Multi-Factor Alpha Mining & Backtesting Framework</title>
-<meta name="description" content="Quantitative research framework for multi-factor alpha mining. Factor construction, IC/Rank-IC/t-stat hypothesis testing, BHY-FDR multiple-testing correction, composite alpha construction, and out-of-sample long-short portfolio backtesting with transaction costs.">
-<meta property="og:title" content="Multi-Factor Alpha Mining & Backtesting Framework">
-<meta property="og:description" content="Quantitative research framework for multi-factor alpha mining. IC/Rank-IC testing, BHY-FDR correction, factor mining, composite alpha, and out-of-sample long-short backtesting.">
+<title>Quant Factor Lab</title>
+<meta name="description" content="Cross-sectional equity factor research in Python: IC and Rank-IC tests, Benjamini-Hochberg-Yekutieli false-discovery-rate control, and an out-of-sample long-short backtest after costs.">
+<meta property="og:title" content="Quant Factor Lab">
+<meta property="og:description" content="Equity factor testing with IC tests, BHY false-discovery-rate control and an out-of-sample long-short backtest.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://emt-q.github.io/quant-factor-lab/">
-<meta property="og:image" content="https://emt-q.github.io/quant-factor-lab/og-image.png">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Multi-Factor Alpha Mining & Backtesting Framework">
-<meta name="twitter:description" content="Quantitative research framework for multi-factor alpha mining with BHY-FDR and out-of-sample backtesting.">
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0d1117; color: #c9d1d9; line-height: 1.6; }
-  .container { max-width: 800px; margin: 0 auto; padding: 60px 24px; }
-  .badge { display: inline-block; background: #1f6feb33; color: #58a6ff; padding: 4px 12px; border-radius: 20px; font-size: 13px; font-weight: 600; margin-bottom: 20px; }
-  h1 { font-size: 36px; font-weight: 700; color: #f0f6fc; margin-bottom: 16px; line-height: 1.2; }
-  .subtitle { font-size: 18px; color: #8b949e; margin-bottom: 40px; }
-  .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; margin-bottom: 40px; }
-  .metric { background: #161b22; border: 1px solid #30363d; border-radius: 10px; padding: 20px; }
-  .metric .label { font-size: 12px; color: #8b949e; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
-  .metric .value { font-size: 24px; font-weight: 700; color: #3fb950; }
-  h2 { font-size: 20px; color: #f0f6fc; margin: 32px 0 12px; }
-  ul { list-style: none; margin-bottom: 24px; }
-  li { padding: 8px 0; border-bottom: 1px solid #21262d; color: #c9d1d9; }
-  li::before { content: "▸ "; color: #58a6ff; font-weight: bold; }
-  .cta { display: inline-block; background: #238636; color: #fff; padding: 12px 28px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 16px; margin-top: 16px; transition: background 0.2s; }
-  .cta:hover { background: #2ea043; }
-  .footer { margin-top: 48px; padding-top: 24px; border-top: 1px solid #21262d; color: #6e7681; font-size: 14px; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0c100f; color: #d6e0da; line-height: 1.6; }
+  .container { max-width: 780px; margin: 0 auto; padding: 56px 20px; }
+  h1 { font-size: 34px; font-weight: 700; color: #f2f6f3; margin-bottom: 12px; }
+  .lead { font-size: 17px; color: #9aa9a1; margin-bottom: 36px; }
+  h2 { font-size: 19px; color: #f2f6f3; margin: 34px 0 6px; }
+  .note { font-size: 14px; color: #7d8d85; margin-bottom: 14px; }
+  .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 1px; background: #213029; border: 1px solid #213029; margin-bottom: 8px; }
+  .metric { background: #111816; padding: 14px 16px; }
+  .metric .label { font: 12px ui-monospace, Menlo, monospace; color: #7d8d85; text-transform: uppercase; letter-spacing: .04em; }
+  .metric .value { font: 600 22px ui-monospace, Menlo, monospace; color: #f2f6f3; margin-top: 2px; }
+  ul { margin: 6px 0 0 20px; }
+  li { padding: 4px 0; }
+  a { color: #ccf477; }
+  .cta { display: inline-block; margin-top: 30px; padding: 10px 18px; border: 1px solid #ccf477; color: #0c100f; background: #ccf477; text-decoration: none; font: 600 14px ui-monospace, Menlo, monospace; }
+  .cta:hover { background: transparent; color: #ccf477; }
+  .footer { margin-top: 44px; padding-top: 18px; border-top: 1px solid #213029; color: #7d8d85; font-size: 13px; }
 </style>
 </head>
 <body>
 <div class="container">
-  <span class="badge">Quantitative Research</span>
-  <h1>Multi-Factor Alpha Mining &amp; Backtesting Framework</h1>
-  <p class="subtitle">End-to-end quantitative research pipeline: factor construction → statistical hypothesis testing → BHY-FDR multiple-testing control → factor mining → composite alpha → out-of-sample long-short backtest.</p>
+  <h1>Quant Factor Lab</h1>
+  <p class="lead">Cross-sectional equity factor research in Python: factor construction, IC and Rank-IC tests, Benjamini–Hochberg–Yekutieli false-discovery-rate control, and an out-of-sample long-short backtest after costs.</p>
 
+  <h2>Real data</h2>
+  <p class="note">20 US large caps, 2019–2024, price and volume factors only (yfinance fundamentals are not point-in-time, so size and value are left out).</p>
   <div class="metrics">
-    <div class="metric">
-      <div class="label">Ann. Return (OOS)</div>
-      <div class="value">50.3%</div>
-    </div>
-    <div class="metric">
-      <div class="label">Sharpe (OOS)</div>
-      <div class="value">7.29</div>
-    </div>
-    <div class="metric">
-      <div class="label">Max Drawdown</div>
-      <div class="value">−1.8%</div>
-    </div>
-    <div class="metric">
-      <div class="label">Composite IC</div>
-      <div class="value">0.18</div>
-    </div>
+    <div class="metric"><div class="label">factors passing FDR (q = 0.05)</div><div class="value">0 of 6</div></div>
+    <div class="metric"><div class="label">lowest curated p-value</div><div class="value">0.29</div></div>
+    <div class="metric"><div class="label">out-of-sample rebalances</div><div class="value">15</div></div>
+  </div>
+  <p class="note">No factor holds up on this universe. Twenty stocks is too narrow a cross-section to test much, and today's large caps carry survivorship bias; a wider, survivorship-free universe is the next step.</p>
+
+  <h2>Synthetic check</h2>
+  <p class="note">A generated panel with planted signal and two planted noise factors, used to check that the statistics recover what was put in. These numbers say the pipeline works, not that the strategy makes money.</p>
+  <div class="metrics">
+    <div class="metric"><div class="label">curated factors passing FDR</div><div class="value">7 of 9</div></div>
+    <div class="metric"><div class="label">planted noise rejected</div><div class="value">2 of 2</div></div>
+    <div class="metric"><div class="label">composite out-of-sample IC</div><div class="value">0.18</div></div>
   </div>
 
-  <h2>Key Components</h2>
+  <h2>What's in it</h2>
   <ul>
-    <li>9 curated cross-sectional factors (momentum, reversal, vol, size, value, liquidity)</li>
-    <li>IC / Rank-IC / ICIR / t-stat testing with exact p-values (from first principles)</li>
-    <li>BHY-FDR multiple-testing correction under arbitrary dependence</li>
-    <li>Factor mining engine with 13 candidate factors</li>
-    <li>Rank-average composite alpha construction (no look-ahead bias)</li>
-    <li>Out-of-sample long-short quintile backtest with transaction costs</li>
-    <li>Synthetic data generator with planted alpha for ground-truth validation</li>
-    <li>Yahoo Finance real-data adapter with on-disk caching</li>
+    <li>9 curated factors (momentum, reversal, volatility, size, value, liquidity) and 13 mining candidates</li>
+    <li>IC, Rank-IC, ICIR and t-tests, with p-values computed without scipy</li>
+    <li>BHY false-discovery-rate control, applied separately to the curated and mined sets</li>
+    <li>Rank-average composite of the factors that pass, refreshed at each rebalance</li>
+    <li>Long-short quintile backtest with two-leg costs and turnover</li>
+    <li>Regression tests for a one-day look-ahead and a sign bug that the backtest used to have</li>
   </ul>
 
-  <h2>Tech Stack</h2>
-  <ul>
-    <li>Python · NumPy · pandas · yfinance · Matplotlib</li>
-    <li>Statistical testing implemented from scratch (no scipy dependency)</li>
-  </ul>
+  <a class="cta" href="https://github.com/emt-Q/quant-factor-lab">Code and full results on GitHub</a>
 
-  <a class="cta" href="https://github.com/emt-Q/quant-factor-lab">View on GitHub →</a>
-
-  <div class="footer">
-    © 2025 EMT Physics · Built by Emmett Qin
-  </div>
+  <div class="footer">Emmett Qin · <a href="https://emt-q.github.io/">emt-q.github.io</a></div>
 </div>
 </body>
 </html>
