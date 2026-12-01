@@ -75,10 +75,15 @@ universe are rejected (`noise_a` p=0.79, `noise_b` p=0.06).
 
 | Strategy | Ann. return | Ann. vol | Sharpe | Max DD | Calmar |
 |---|---|---|---|---|---|
-| Long-Short (7 survivors) | 50.3% | 6.9% | 7.29 | -1.8% | 28.0 |
-| Long-Only | 4.8% | 15.5% | 0.31 | -11.0% | 0.44 |
-| Benchmark (equal-weight) | -19.0% | 14.7% | -1.29 | -22.0% | -0.87 |
+| Long-Short (7 survivors) | 48.5% | 6.8% | 7.15 | -1.8% | 27.0 |
+| Long-Only | 3.6% | 15.4% | 0.24 | -11.5% | 0.32 |
+| Benchmark (equal-weight) | -18.9% | 14.8% | -1.28 | -22.0% | -0.86 |
 
+These numbers only show that the pipeline recovers a planted signal; the
+planted effects are far stronger than anything in real markets.
+
+- Positions formed at the close of a rebalance date earn returns from the next
+  day on (`tests/test_regressions.py` guards against same-day look-ahead).
 - Composite out-of-sample mean IC = 0.18 (t=12.8).
 - Quintile spread for `momentum_12_1` is strictly monotone:
   -1.9% / +0.7% / +1.3% / +2.1% / +3.6%.
@@ -96,18 +101,30 @@ The first run downloads and caches the panel (default cache `data/yahoo_cache`);
 subsequent runs load from cache. Outputs are written with a `real_` prefix so
 synthetic and real runs do not overwrite each other.
 
+**Point-in-time rule.** yfinance only provides today's share count and
+trailing P/E, so size, earnings yield and turnover built from them would leak
+future information into every historical date. Real panels therefore set
+`point_in_time_fundamentals=False` and only price- and volume-based factors
+are tested (6 curated, 9 mined).
+
 Reference result on the default 20 mega-cap tickers (2019-01-01 → 2024-12-31,
-1509 trading days, 60 rebalances / 45 train / 15 test):
+60 rebalances / 45 train / 15 test):
+
+- **No factor survives BHY-FDR at q = 0.05**; the smallest p-value among the
+  curated factors is 0.29 (`momentum_6_1`, mean IC 0.06).
+- The pipeline then falls back to the single best t-stat factor so the
+  backtest still runs; treat that as a demonstration, not a validated signal.
 
 | Strategy | Ann. return | Ann. vol | Sharpe | Max DD |
 |---|---|---|---|---|
-| Long-Short (FDR survivors) | 23.2% | 28.1% | 0.83 | -25.8% |
-| Long-Only | 58.5% | 29.0% | 2.02 | -18.5% |
-| Benchmark (equal-weight) | 40.4% | 13.4% | 3.02 | -8.2% |
+| Long-Short (fallback: momentum_6_1) | 33.7% | 29.1% | 1.16 | -25.0% |
+| Long-Only | 67.5% | 29.8% | 2.26 | -18.5% |
+| Benchmark (equal-weight) | 40.2% | 13.4% | 3.00 | -8.2% |
 
-Only `momentum_6_1` survives FDR in this universe: a 20-name mega-cap pool has
-low cross-sectional dispersion, which the framework surfaces honestly instead
-of forcing significance.
+The long-short book underperforms simply holding the 20 names. A 20-stock
+pool (4 names per leg) has too little cross-sectional breadth for these tests
+to have power, and the universe is today's mega-caps, so it carries
+survivorship bias.
 
 ## Project structure
 
@@ -124,6 +141,7 @@ quant-factor-lab/
 │   └── pipeline.py        # end-to-end orchestration + charts
 ├── scripts/run_pipeline.py
 ├── tests/test_smoke.py
+├── tests/test_regressions.py  # look-ahead and sign regression tests
 ├── requirements.txt
 ├── requirements-data.txt
 └── output/                # generated CSVs + PNG charts
@@ -135,6 +153,7 @@ quant-factor-lab/
 pip install -r requirements.txt
 python scripts/run_pipeline.py        # synthetic validation run
 python tests/test_smoke.py            # sanity checks
+python tests/test_regressions.py      # look-ahead / sign regressions
 ```
 
 Charts and CSVs are written to `output/`.
@@ -168,4 +187,8 @@ seeds, and the synthetic alpha/volatility structure.
   position sizing.
 - Short out-of-sample window (9 synthetic rebalances / 15 real rebalances) —
   Sharpe values are indicative, not estimates.
+- Real-data universe is 20 of today's mega-caps (survivorship bias, little
+  breadth); a broad point-in-time universe (e.g. CRSP/Compustat) is needed for
+  real factor research.
+- p-values use a normal approximation to the t-statistic (n = 26–45 dates).
 

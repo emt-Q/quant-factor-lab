@@ -104,10 +104,14 @@ def run(panel: dict | None = None, out_prefix: str = ""):
     composite = rank_average(curated, selected)
     # OOS sanity: IC of composite on the test window
     fwd_test = fwd.loc[test_grid]
-    oos_ics = [np.corrcoef(composite.loc[d].dropna(), fwd_test.loc[d]
-                           .reindex(composite.columns).dropna())[0, 1]
-               for d in test_grid if d in composite.index and d in fwd_test.index
-               and len(composite.loc[d].dropna()) > 10]
+    oos_ics = []
+    for d in test_grid:
+        if d not in composite.index or d not in fwd_test.index:
+            continue
+        pair = pd.concat([composite.loc[d], fwd_test.loc[d]], axis=1,
+                         keys=["score", "fwd"]).dropna()   # same stocks, same order
+        if len(pair) > 10:
+            oos_ics.append(np.corrcoef(pair.score, pair.fwd)[0, 1])
     oos_ics = [x for x in oos_ics if not np.isnan(x)]
     if oos_ics:
         print(f"      Composite out-of-sample mean IC: {np.mean(oos_ics):.4f} "

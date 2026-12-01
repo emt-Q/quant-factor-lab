@@ -14,6 +14,12 @@ Field construction:
   ep           = 1 / trailing P/E        (static per ticker; NaN if missing)
   returns      = pct_change of adjusted close
 
+Look-ahead warning: the share count and trailing P/E are TODAY's values from
+yfinance, applied to every historical date. Any factor built from them (size,
+earnings yield, turnover) would use information that was not available at
+the time, so real panels set point_in_time_fundamentals=False and the factor
+builders drop those factors; only price- and volume-based factors are tested.
+
 Every fetch is cached to disk (per-field CSVs under a cache dir), so
 re-runs are offline, fast and reproducible after the first download.
 """
@@ -121,6 +127,7 @@ def fetch_yahoo_panel(tickers: list[str] | None = None,
         "shares": shares,
         "source": "yahoo",
         "tickers": tickers,
+        "point_in_time_fundamentals": False,
     }
 
     if cache_dir:
@@ -153,6 +160,7 @@ def load_yahoo_panel(cache_dir: str) -> dict:
         "shares": shares,
         "source": "yahoo-cache",
         "tickers": list(prices.columns),
+        "point_in_time_fundamentals": False,
     }
 
 
